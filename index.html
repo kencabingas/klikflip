@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KLIKFlip</title>
+  <style>
+    :root{
+      --yellow:#ffd21f;
+      --yellow-soft:#fff4a3;
+      --dark:#0f172a;
+      --dark-2:#1e293b;
+      --muted:#64748b;
+      --white:#ffffff;
+      --bg:#f8fafc;
+      --card:rgba(255,255,255,.82);
+      --line:rgba(148,163,184,.28);
+      --shadow:0 24px 70px rgba(15,23,42,.14);
+      --shadow-soft:0 14px 40px rgba(15,23,42,.09);
+      --radius:32px;
+    }
+
+    *{box-sizing:border-box;font-family:Inter,Arial,Helvetica,sans-serif}
+
+    body{
+      margin:0;
+      color:var(--dark);
+      overflow:auto;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(255,210,31,.28), transparent 28%),
+        radial-gradient(circle at 90% 12%, rgba(59,130,246,.12), transparent 30%),
+        linear-gradient(135deg,#f8fafc,#eef2f7);
+    }
+
+    button{
+      border:0;
+      cursor:pointer;
+      border-radius:18px;
+      font-weight:950;
+      letter-spacing:-.2px;
+      transition:.18s ease;
+    }
+
+    button:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(15,23,42,.16)}
+    button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+
+    input{
+      border:1px solid var(--line);
+      border-radius:22px;
+      padding:20px 24px;
+      font-size:21px;
+      font-weight:850;
+      width:min(760px,90vw);
+      outline:0;
+      background:rgba(255,255,255,.88);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 12px 30px rgba(15,23,42,.06);
+    }
+
+    input:focus{border-color:var(--yellow);box-shadow:0 0 0 5px rgba(255,210,31,.25)}
+
+    .screen{display:none;width:100%;min-height:100vh;padding:clamp(28px,4vw,56px);overflow:auto}
+    .screen.active{display:flex}
+
+    .btn-dark{
+      background:linear-gradient(135deg,#0f172a,#1e293b);
+      color:white;
+      font-size:22px;
+      padding:20px 34px;
+      box-shadow:0 16px 34px rgba(15,23,42,.22);
+    }
+
+    .btn-yellow{
+      background:linear-gradient(135deg,var(--yellow),#ffe873);
+      color:var(--dark);
+      border:1px solid rgba(15,23,42,.14);
+      font-size:18px;
+      padding:16px 24px;
+      box-shadow:0 12px 26px rgba(255,210,31,.24);
+    }
+
+    .btn-soft{
+      background:rgba(255,255,255,.76);
+      color:var(--dark-2);
+      border:1px solid var(--line);
+      font-size:18px;
+      padding:16px 24px;
+      backdrop-filter:blur(16px);
+    }
+
+    .event-page{justify-content:flex-start!important;gap:24px!important;padding:48px 56px 72px!important}
+    .event-page .topbar{max-width:1120px;margin:0 auto 8px!important}
+    .event-page input{max-width:760px;margin:0 auto!important;display:block}
+    .event-page .folder-note{max-width:980px;margin:6px auto 0!important}
+    .event-actions{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin:0 auto;width:100%;max-width:980px}
+
+    .topbar{
+      width:100%;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:18px;
+      background:rgba(255,255,255,.64);
+      border:1px solid var(--line);
+      border-radius:28px;
+      padding:12px 16px;
+      backdrop-filter:blur(18px);
+      box-shadow:var(--shadow-soft);
+      flex-shrink:0;
+    }
+
+    .brand{display:flex;align-items:center;gap:12px;font-weight:1000;font-size:26px;letter-spacing:-.8px}
+    .brand-badge{width:56px;height:56px;border-radius:20px;background:linear-gradient(135deg,var(--yellow),#fff0a8);display:grid;place-items:center;border:1px solid rgba(15,23,42,.16);box-shadow:0 10px 22px rgba(255,210,31,.25)}
+
+    .opening{
+      align-items:center;
+      justify-content:flex-start;
+      padding-top:clamp(32px,5vh,64px);
+      text-align:center;
+      flex-direction:column;
+      gap:24px;
+      background:
+        radial-gradient(circle at 20% 18%, rgba(255,255,255,.75), transparent 30%),
+        radial-gradient(circle at 90% 0%, rgba(255,255,255,.5), transparent 28%),
+        linear-gradient(135deg,#ffd21f,#ffe873 55%,#fff4b8);
+    }
+
+    .opening h1{font-size:70px;margin:0;letter-spacing:-3px;line-height:.95}
+
+    .logo-box{
+      background:rgba(255,255,255,.78);
+      border:1px solid rgba(15,23,42,.18);
+      border-radius:38px;
+      padding:36px 76px;
+      font-size:52px;
+      font-weight:1000;
+      letter-spacing:-2px;
+      box-shadow:0 20px 0 rgba(15,23,42,.12),var(--shadow);
+      backdrop-filter:blur(16px);
+    }
+
+    .tagline{font-size:22px;font-weight:950;letter-spacing:-.4px}
+
+    .home-videos{
+      width:min(1040px,94vw);
+      background:rgba(255,255,255,.7);
+      border:1px solid rgba(255,255,255,.7);
+      border-radius:32px;
+      padding:20px;
+      box-shadow:var(--shadow);
+      text-align:left;
+      backdrop-filter:blur(18px);
+    }
+
+    .home-videos h3{margin:0 0 14px;font-size:20px;letter-spacing:-.5px}
+    .home-list{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-height:190px;overflow:auto}
+
+    .mini-card{
+      background:rgba(255,255,255,.9);
+      border:1px solid var(--line);
+      border-radius:22px;
+      padding:12px;
+      font-size:12px;
+      font-weight:950;
+      box-shadow:0 10px 26px rgba(15,23,42,.08);
+    }
+
+    .mini-card video{width:100%;height:98px;background:#111;border-radius:16px;object-fit:cover}
+
+    .page{flex-direction:column;align-items:center;background:transparent;gap:clamp(18px,2.2vw,28px);padding:clamp(28px,4vw,56px)}
+    .page h1{font-size:52px;margin:0 0 8px;letter-spacing:-2px}
+
+    .folder-note{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:28px;
+      padding:22px 28px;
+      font-size:17px;
+      font-weight:850;
+      box-shadow:var(--shadow-soft);
+      max-width:1040px;
+      line-height:1.6;
+      text-align:center;
+      backdrop-filter:blur(18px);
+    }
+
+    .capture{gap:24px;background:transparent;align-items:stretch;padding:96px 40px 40px!important;position:relative}
+    .camera-area{width:74%;display:flex;flex-direction:column;gap:16px;padding-top:0}
+
+    .take-counter{
+      text-align:center;
+      font-size:34px;
+      font-weight:1000;
+      letter-spacing:-1px;
+      background:rgba(255,255,255,.68);
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:12px;
+      box-shadow:var(--shadow-soft);
+      backdrop-filter:blur(18px);
+    }
+
+    video{
+      width:100%;
+      height:calc(100vh - 290px);
+      background:#111;
+      border-radius:36px;
+      object-fit:cover;
+      box-shadow:var(--shadow);
+      border:1px solid rgba(255,255,255,.5);
+    }
+
+    .side-panel{
+      width:26%;
+      margin-top:0;
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:34px;
+      padding:22px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(18px);
+    }
+
+    .side-panel h2{text-align:center;font-size:29px;margin:0;letter-spacing:-1px}
+
+    .take-status{
+      background:rgba(241,245,249,.85);
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:16px;
+      font-size:18px;
+      font-weight:950;
+      line-height:1.7;
+    }
+
+    .saved-take-card{
+      background:rgba(255,255,255,.9);
+      border:1px solid var(--line);
+      border-radius:22px;
+      padding:12px;
+      font-size:12px;
+      font-weight:900;
+      box-shadow:0 10px 28px rgba(15,23,42,.08);
+    }
+
+    .saved-take-card video{height:118px;border-radius:18px;margin-top:8px;box-shadow:none}
+
+    .grid2,.grid3{width:100%;display:grid;gap:24px;max-width:1160px;margin:0 auto 32px}
+    .grid2{grid-template-columns:repeat(2,1fr)}
+    .grid3{grid-template-columns:repeat(3,1fr)}
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:34px;
+      padding:24px;
+      box-shadow:var(--shadow-soft);
+      text-align:center;
+      backdrop-filter:blur(18px);
+    }
+
+    .card h2{margin-top:0;font-size:32px;letter-spacing:-1px}
+    .clip-preview{width:100%;height:275px;background:#111;border-radius:26px;object-fit:cover;margin-bottom:16px;box-shadow:none}
+
+    .placeholder-card{
+      border:2px dashed #cbd5e1;
+      background:rgba(248,250,252,.72);
+      border-radius:26px;
+      height:275px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      font-size:20px;
+      font-weight:950;
+      color:#64748b;
+      margin-bottom:18px;
+      line-height:1.4;
+    }
+
+    .choice-card{
+      min-height:170px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:27px;
+      font-weight:1000;
+      background:rgba(255,255,255,.78);
+      border:1px solid var(--line);
+      border-radius:34px;
+      cursor:pointer;
+      text-align:center;
+      padding:22px;
+      box-shadow:var(--shadow-soft);
+      backdrop-filter:blur(18px);
+    }
+
+    .choice-card:hover{background:linear-gradient(135deg,var(--yellow),#fff2a5);border-color:rgba(15,23,42,.2)}
+
+    .processing{align-items:center;justify-content:center;flex-direction:column;gap:28px;background:transparent;text-align:center}
+    .processing h1{font-size:54px;margin:0;letter-spacing:-2px}
+    .processing h2{margin:0;color:var(--muted)}
+    .loader{width:min(720px,80vw);height:34px;background:#e2e8f0;border-radius:999px;overflow:hidden;box-shadow:inset 0 2px 8px rgba(0,0,0,.08)}
+    .loader-bar{width:0%;height:100%;background:linear-gradient(90deg,var(--yellow),#fff0a8);transition:width .3s}
+
+    .preview-screen{gap:28px;background:transparent;padding:110px 44px 44px!important;align-items:stretch;position:relative}
+    .preview-left,.preview-right{width:50%;display:flex;flex-direction:column;gap:18px;min-height:0}
+    .preview-left{height:calc(100vh - 154px);position:sticky;top:110px;align-self:flex-start}
+    .preview-right{height:calc(100vh - 154px);overflow:hidden}
+    .preview-left h1,.preview-right h1{margin:0;font-size:34px;letter-spacing:-1px;text-align:center;background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:24px;padding:14px 18px;box-shadow:var(--shadow-soft);backdrop-filter:blur(18px)}
+
+    .preview-box{
+      flex:1;
+      height:100%;
+      min-height:0;
+      background:linear-gradient(135deg,rgba(15,23,42,.96),rgba(30,41,59,.96));
+      border-radius:36px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+      border:1px solid rgba(255,255,255,.55);
+      padding:22px;
+      position:relative;
+    }
+
+    .preview-box:before{
+      content:'Live Flip Preview';
+      position:absolute;
+      top:18px;
+      left:18px;
+      background:rgba(255,255,255,.12);
+      color:white;
+      border:1px solid rgba(255,255,255,.2);
+      border-radius:999px;
+      padding:8px 14px;
+      font-size:13px;
+      font-weight:900;
+      backdrop-filter:blur(12px);
+      z-index:2;
+    }
+
+    .preview-box img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;border-radius:26px;box-shadow:0 18px 45px rgba(0,0,0,.28)}
+
+    .frames-scroll{
+      flex:1;
+      height:100%;
+      min-height:0;
+      overflow-y:auto;
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:36px;
+      padding:22px;
+      box-shadow:var(--shadow-soft);
+      backdrop-filter:blur(18px);
+    }
+
+    .frames-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .frame-item{background:rgba(255,255,255,.88);padding:10px;border-radius:20px;text-align:center;font-size:13px;font-weight:850;border:1px solid var(--line);box-shadow:0 10px 24px rgba(15,23,42,.07);transition:.18s ease}
+    .frame-item:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(15,23,42,.12)}
+    .frame-item img{width:100%;height:112px;object-fit:cover;border-radius:16px;box-shadow:0 10px 22px rgba(15,23,42,.12)}
+    .frame-item label{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;color:var(--dark-2)}
+    .frame-item input{width:16px;height:16px;accent-color:var(--yellow)}
+
+    .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .actions button{font-size:17px;padding:18px;background:linear-gradient(135deg,#0f172a,#1e293b);color:white;border-radius:20px}
+
+    .hidden{display:none!important}
+    #printArea{display:none}
+    .print-page{width:8.5in;height:11in;padding:.45in;background:white;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(5,1fr);gap:.12in}
+    .print-frame{border:1px solid #bbb;padding:5px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+    .print-frame img{max-width:100%;max-height:90%;object-fit:contain}
+
+    @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;left:0;top:0;width:100%;display:block!important}.print-page{page-break-after:always}}
+  </style>
+</head>
+<body>
+  <section id="openingScreen" class="screen opening active">
+    <div class="logo-box" style="width:420px;height:420px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0;margin-bottom:12px;">
+      <!-- Replace logo.jpg with your permanent JPG file path -->
+      <img id="logoPreview" src="assets/logo.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:34px;" />
+    </div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;">
+      <button class="btn-dark" onclick="showScreen('event')">Let's Get Started</button>
+      <button class="btn-soft" onclick="openEvent()">Open Event Folder</button>
+    </div>
+    <div class="tagline">ONE CLICK, ONE FLIP—Skip the Strip, Get KLIKFlip</div>
+    <div class="home-videos"><h3>Existing Videos This Session</h3><div id="homeVideoList" class="home-list"><div class="mini-card">No videos yet.</div></div></div>
+  </section>
+
+  <section id="eventScreen" class="screen page event-page">
+    <div class="topbar"><div class="brand"><div class="brand-badge">KF</div>KLIKFlip Event Setup</div><button class="btn-yellow" onclick="showScreen('opening')">← Back</button></div>
+    <h1>Create Event</h1>
+    <input id="eventNameInput" type="text" placeholder="Event name, example: Wedding Booth" style="margin-top:12px;margin-bottom:8px;" />
+    <div class="event-actions">
+      <button class="btn-dark" onclick="startEvent()">Create / Select Local Event Folder</button>
+      <button class="btn-soft" onclick="openEvent()">Open Existing Event Folder</button>
+    </div>
+    <div id="eventFolderNote" class="folder-note" style="margin-top:12px;">Best in Chrome or Edge. Choose a local folder so every event can save into separated folders:<br>KLIKFlip / Event Name / Person 1 / videos, images, pdf</div>
+  </section>
+
+  <section id="captureScreen" class="screen capture">
+    <button class="btn-yellow" style="position:absolute;top:24px;left:24px;z-index:10" onclick="showScreen('event')">← Back</button>
+    <div class="camera-area"><div id="takeCounter" class="take-counter">Person 1 • Take 1/2</div><video id="camera" autoplay playsinline muted></video><button id="captureBtn" class="btn-dark" onclick="startRecording()">Click here to capture</button></div>
+    <aside class="side-panel"><h2>Saved Takes</h2><div id="takeStatus" class="take-status">No takes yet</div><div id="savedTakesPreview" style="display:flex;flex-direction:column;gap:12px;max-height:260px;overflow-y:auto"></div><button id="retakeBtn" class="btn-yellow hidden" onclick="retakeCurrent()">Retake Last Take</button><button id="nextTakeBtn" class="btn-soft hidden" onclick="nextTake()">Next Take</button><button id="chooseTakesBtn" class="btn-dark hidden" onclick="showTakeOptions()">Choose Takes</button><button class="btn-yellow" onclick="newPerson()">Take Another Shot / New Person</button></aside>
+  </section>
+
+  <section id="takeOptionsScreen" class="screen page"><div class="topbar"><button class="btn-yellow" onclick="showScreen('capture')">← Back</button><div class="brand">Choose Video Take</div><button class="btn-soft" onclick="newPerson()">New Person</button></div><div id="takeGrid" class="grid2"></div></section>
+  <section id="templateScreen" class="screen page"><div class="topbar"><button class="btn-yellow" onclick="showScreen('takeOptions')">← Back</button><div class="brand">Choose Template</div></div><div class="grid3"><div class="choice-card" onclick="chooseTemplate('Classic White')">Classic White</div><div class="choice-card" onclick="chooseTemplate('Yellow Brand')">Yellow Brand</div><div class="choice-card" onclick="chooseTemplate('Black Border')">Black Border</div><div class="choice-card" onclick="chooseTemplate('Minimal Clean')">Minimal Clean</div><div class="choice-card" onclick="chooseTemplate('Film Frame')">Film Frame</div><div class="choice-card" onclick="chooseTemplate('Event Style')">Event Style</div></div></section>
+  <section id="filterScreen" class="screen page"><div class="topbar"><button class="btn-yellow" onclick="showScreen('template')">← Back</button><div class="brand">Choose Filter</div></div><div class="grid3"><div class="choice-card" onclick="chooseFilter('Original')">Original</div><div class="choice-card" onclick="chooseFilter('BlackWhite')">Black & White</div><div class="choice-card" onclick="chooseFilter('Vintage')">Vintage</div><div class="choice-card" onclick="chooseFilter('Nostalgia')">Nostalgia</div><div class="choice-card" onclick="chooseFilter('Bright')">Bright</div></div></section>
+  <section id="processingScreen" class="screen processing"><button class="btn-yellow" style="position:absolute;top:28px;left:28px" onclick="showScreen('filter')">← Back</button><h1>Preparing your KLIKFlip...</h1><h2>Extracting 40 pictures for 4 bond papers, 10 pictures per page</h2><div class="loader"><div id="loaderBar" class="loader-bar"></div></div></section>
+  <section id="previewScreen" class="screen preview-screen"><div style="position:absolute;top:28px;left:clamp(24px,3vw,48px);right:clamp(24px,3vw,48px);z-index:10;display:flex;justify-content:space-between;align-items:center;gap:16px;">
+      <button class="btn-yellow" onclick="showScreen('filter')">← Back</button>
+      <button class="btn-soft" onclick="newPerson()">Take Another Shot</button>
+    </div><div class="preview-left"><h1>Preview</h1><div class="preview-box"><img id="animatedPreview"></div></div><div class="preview-right"><h1>Choose Frames</h1><div class="frames-scroll"><div id="framesGrid" class="frames-grid"></div></div><div class="actions"><button onclick="downloadImages()">Save Images</button><button onclick="generatePDF()">Save PDF</button><button onclick="printFrames()">Print</button></div></div></section>
+  <div id="printArea"></div><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const RECORD_SECONDS=7,MAX_TAKES=2,TARGET_FRAMES=40,FRAMES_PER_PAGE=10,TOTAL_BOND_PAGES=4;
+
+function loadLogo(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    document.getElementById('logoPreview').src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}let stream=null,mediaRecorder=null,recordedChunks=[],takes=[],allVideos=[],selectedTake=null,selectedTemplate='Classic White',selectedFilter='Original',extractedFrames=[],previewTimer=null,previewIndex=0,eventName='',eventFolderName='',eventDir=null,personNo=1;
+const screens={opening:openingScreen,event:eventScreen,capture:captureScreen,takeOptions:takeOptionsScreen,template:templateScreen,filter:filterScreen,processing:processingScreen,preview:previewScreen};
+function showScreen(n){Object.values(screens).forEach(s=>s.classList.remove('active'));screens[n].classList.add('active');if(n==='opening')renderHomeVideos();}
+function cleanName(n){return(n||'KLIKFlip_Event').replace(/[^a-z0-9_\- ]/gi,'').replace(/[ ]+/g,'_')||'KLIKFlip_Event'}
+async function startEvent(){eventName=eventNameInput.value.trim()||'KLIKFlip Event';eventFolderName=cleanName(eventName);personNo=1;takes=[];selectedTake=null;extractedFrames=[];try{if('showDirectoryPicker'in window){const root=await window.showDirectoryPicker({mode:'readwrite'});eventDir=await root.getDirectoryHandle(eventFolderName,{create:true});eventFolderNote.innerHTML='Local folder connected: <b>'+eventFolderName+'</b><br>Every person will save inside separated folders: Person_1/videos, images, pdf';}else{eventDir=null;eventFolderNote.innerHTML='Browser folder access not supported. Files will still download with organized filenames for '+eventFolderName+'.';}}catch(e){eventDir=null;eventFolderNote.innerHTML='Folder was not selected. Files will download with organized filenames for '+eventFolderName+'.';}goToCapture();}
+async function openEvent(){
+  try{
+    if(!('showDirectoryPicker' in window)){
+      alert('Open Event Folder works best in Chrome or Edge. Your browser does not support local folder access.');
+      return;
+    }
+    const root=await window.showDirectoryPicker({mode:'readwrite'});
+    eventDir=root;
+    eventName=root.name||'KLIKFlip Event';
+    eventFolderName=cleanName(eventName);
+    personNo=1;
+    takes=[];
+    selectedTake=null;
+    extractedFrames=[];
+    eventNameInput.value=eventName;
+    eventFolderNote.innerHTML='Opened existing event folder: <b>'+eventFolderName+'</b><br>New videos, images, and PDF files will save inside Person folders.<br><br><button class="btn-dark" onclick="goToCapture()">Continue This Event</button>';
+    showScreen('event');
+  }catch(e){
+    eventFolderNote.innerHTML='No event folder opened. Please select a folder or create a new event.';
+  }
+}
+async function goToCapture(){showScreen('capture');await startCamera();updateTakeStatus()}
+async function startCamera(){if(stream)return;try{stream=await navigator.mediaDevices.getUserMedia({video:{width:1280,height:720},audio:false});camera.srcObject=stream}catch(e){alert('Camera access failed. Please allow camera permission.')}}
+async function getSubDir(parts){let dir=eventDir;if(!dir)return null;for(const p of parts)dir=await dir.getDirectoryHandle(p,{create:true});return dir}
+async function saveBlobToFolder(blob,parts,fileName){try{const dir=await getSubDir(parts);if(!dir)return false;const file=await dir.getFileHandle(fileName,{create:true});const w=await file.createWritable();await w.write(blob);await w.close();return true}catch(e){console.warn(e);return false}}
+function downloadBlob(blob,fileName){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileName;a.click()}
+function startRecording(){if(!stream||takes.length>=MAX_TAKES)return;recordedChunks=[];mediaRecorder=new MediaRecorder(stream,{mimeType:'video/webm'});mediaRecorder.ondataavailable=e=>{if(e.data.size>0)recordedChunks.push(e.data)};mediaRecorder.onstop=async()=>{const blob=new Blob(recordedChunks,{type:'video/webm'}),url=URL.createObjectURL(blob),takeNumber=takes.length+1,fileName=eventFolderName+'_person_'+personNo+'_take_'+takeNumber+'_video.webm';const take={blob,url,takeNumber,fileName,personNo,frames:[],pdfReady:false};takes.push(take);allVideos.push(take);const saved=await saveBlobToFolder(blob,['Person_'+personNo,'videos'],fileName);if(!saved)downloadBlob(blob,fileName);updateTakeStatus();renderHomeVideos();};mediaRecorder.start();const btn=captureBtn;btn.disabled=true;let r=RECORD_SECONDS;btn.textContent='Recording '+r+'s...';const cd=setInterval(()=>{r--;btn.textContent='Recording '+r+'s...'},1000);setTimeout(()=>{clearInterval(cd);mediaRecorder.stop();btn.textContent='Click here to capture';btn.disabled=takes.length+1>=MAX_TAKES},RECORD_SECONDS*1000)}
+function updateTakeStatus(){takeCounter.textContent='Person '+personNo+' • Take '+Math.min(takes.length+1,MAX_TAKES)+'/'+MAX_TAKES;takeStatus.innerHTML=takes.length?takes.map((t,i)=>'Take '+(i+1)+': Saved').join('<br>'):'No takes yet';savedTakesPreview.innerHTML='';takes.forEach((t,i)=>{const c=document.createElement('div');c.className='saved-take-card';c.innerHTML='<div>Take '+(i+1)+' Saved</div><small>'+t.fileName+'</small>';const v=document.createElement('video');v.src=t.url;v.controls=true;v.muted=true;c.appendChild(v);savedTakesPreview.appendChild(c)});retakeBtn.classList.toggle('hidden',takes.length===0);nextTakeBtn.classList.toggle('hidden',takes.length===0||takes.length>=MAX_TAKES);chooseTakesBtn.classList.toggle('hidden',takes.length<MAX_TAKES);captureBtn.disabled=takes.length>=MAX_TAKES}
+function renderHomeVideos(){homeVideoList.innerHTML='';if(!allVideos.length){homeVideoList.innerHTML='<div class="mini-card">No videos yet.</div>';return}allVideos.forEach(t=>{const c=document.createElement('div');c.className='mini-card';c.innerHTML='<div>Person '+t.personNo+' • Take '+t.takeNumber+'</div>';const v=document.createElement('video');v.src=t.url;v.controls=true;v.muted=true;c.appendChild(v);homeVideoList.appendChild(c)})}
+function nextTake(){updateTakeStatus()}function retakeCurrent(){if(!takes.length)return;const t=takes.pop();allVideos=allVideos.filter(x=>x!==t);URL.revokeObjectURL(t.url);selectedTake=null;extractedFrames=[];updateTakeStatus();renderHomeVideos();captureBtn.disabled=false}
+function retakeSpecific(i){if(!takes[i])return;const t=takes[i];allVideos=allVideos.filter(x=>x!==t);URL.revokeObjectURL(t.url);takes.splice(i,1);selectedTake=null;extractedFrames=[];updateTakeStatus();renderHomeVideos();showTakeOptions()}
+function newPerson(){personNo++;takes=[];selectedTake=null;extractedFrames=[];previewIndex=0;if(previewTimer)clearInterval(previewTimer);showScreen('capture');updateTakeStatus()}
+function showTakeOptions(){showScreen('takeOptions');takeGrid.innerHTML='';for(let i=0;i<MAX_TAKES;i++){const t=takes[i],card=document.createElement('div');card.className='card';if(t){card.innerHTML='<h2>Take '+(i+1)+'</h2><video class="clip-preview" src="'+t.url+'" controls></video><div style="font-weight:800;margin-bottom:12px">Saved video: '+t.fileName+'</div><button class="btn-dark" onclick="chooseTake('+i+')">Turn to Image Sequence / PDF</button><button class="btn-yellow" style="margin-top:12px" onclick="retakeSpecific('+i+')">Retake This</button>'}else{card.innerHTML='<h2>Take '+(i+1)+'</h2><div class="placeholder-card">Video placeholder<br>Record this take first, then it can become image sequence and PDF.</div><button class="btn-dark" onclick="showScreen(\'capture\')">Record Take '+(i+1)+'</button>'}takeGrid.appendChild(card)}}
+function chooseTake(i){selectedTake=takes[i];showScreen('template')}function chooseTemplate(t){selectedTemplate=t;showScreen('filter')}function chooseFilter(f){selectedFilter=f;showScreen('processing');processVideo()}
+async function processVideo(){loaderBar.style.width='10%';extractedFrames=await extractFramesFromVideo(selectedTake.url,TARGET_FRAMES,p=>loaderBar.style.width=(10+p*80)+'%');selectedTake.frames=extractedFrames;loaderBar.style.width='100%';setTimeout(showPreview,500)}
+function extractFramesFromVideo(url,n,onProgress){return new Promise(resolve=>{const video=document.createElement('video');video.src=url;video.muted=true;video.playsInline=true;video.onloadedmetadata=async()=>{const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.width=video.videoWidth;canvas.height=video.videoHeight;const frames=[];for(let i=0;i<n;i++){await seekVideo(video,(video.duration/n)*i);ctx.drawImage(video,0,0,canvas.width,canvas.height);applyCanvasFilter(ctx,canvas.width,canvas.height,selectedFilter);frames.push(canvas.toDataURL('image/jpeg',.92));onProgress((i+1)/n)}resolve(frames)}})}function seekVideo(v,t){return new Promise(r=>{v.currentTime=t;v.onseeked=()=>r()})}
+function applyCanvasFilter(ctx,w,h,f){if(f==='Original')return;const img=ctx.getImageData(0,0,w,h),d=img.data;for(let i=0;i<d.length;i+=4){let r=d[i],g=d[i+1],b=d[i+2];if(f==='BlackWhite'){const y=.299*r+.587*g+.114*b;r=g=b=y}if(f==='Vintage'){r=r*1.08+18;g=g*.96+8;b=b*.82}if(f==='Nostalgia'){r=r*1.03+12;g=g*.93+5;b=b*.88+4}if(f==='Bright'){r*=1.18;g*=1.18;b*=1.18}d[i]=Math.min(255,r);d[i+1]=Math.min(255,g);d[i+2]=Math.min(255,b)}ctx.putImageData(img,0,0)}
+function showPreview(){
+  showScreen('preview');
+  framesGrid.innerHTML='';
+
+  extractedFrames.forEach((src,i)=>{
+    const item=document.createElement('div');
+    item.className='frame-item';
+    item.innerHTML='<img src="'+src+'"><label><input type="checkbox" checked data-index="'+i+'"> Frame '+(i+1)+'</label>';
+    framesGrid.appendChild(item);
+  });
+
+  previewIndex=0;
+
+  if(extractedFrames.length){
+    animatedPreview.src=extractedFrames[0];
+  }
+
+  if(previewTimer) clearInterval(previewTimer);
+
+  previewTimer=setInterval(()=>{
+    requestAnimationFrame(animatePreview);
+  },110);
+}
+function getSelectedFrames(){return[...document.querySelectorAll('#framesGrid input[type="checkbox"]:checked')].map(i=>extractedFrames[Number(i.dataset.index)]).slice(0,FRAMES_PER_PAGE*TOTAL_BOND_PAGES)}function animatePreview(){
+  const frames=getSelectedFrames();
+  if(!frames.length)return;
+
+  if(previewIndex>=frames.length){
+    previewIndex=0;
+  }
+
+  animatedPreview.src=frames[previewIndex];
+  previewIndex++;
+}
+
+framesGrid.addEventListener('change',()=>{
+  previewIndex=0;
+  const frames=getSelectedFrames();
+  if(frames.length){
+    animatedPreview.src=frames[0];
+  }
+});
+function dataURLtoBlob(dataurl){const arr=dataurl.split(','),mime=arr[0].match(/:(.*?);/)[1],bstr=atob(arr[1]);let n=bstr.length,u8=new Uint8Array(n);while(n--)u8[n]=bstr.charCodeAt(n);return new Blob([u8],{type:mime})}
+async function downloadImages(){const frames=getSelectedFrames();if(!frames.length)return alert('Please choose at least one frame.');for(let i=0;i<frames.length;i++){const name=eventFolderName+'_person_'+selectedTake.personNo+'_take_'+selectedTake.takeNumber+'_image_'+String(i+1).padStart(3,'0')+'.jpg';const blob=dataURLtoBlob(frames[i]);const saved=await saveBlobToFolder(blob,['Person_'+selectedTake.personNo,'images'],name);if(!saved)downloadBlob(blob,name)}}
+async function generatePDF(){const frames=getSelectedFrames();if(!frames.length)return alert('Please choose at least one frame.');const{jsPDF}=window.jspdf,pdf=new jsPDF({orientation:'portrait',unit:'in',format:'letter'}),pageW=8.5,pageH=11,margin=.45,gap=.12,cols=2,rows=5,cellW=(pageW-margin*2-gap)/cols,cellH=(pageH-margin*2-gap*4)/rows;frames.forEach((src,index)=>{if(index>0&&index%FRAMES_PER_PAGE===0)pdf.addPage();const pos=index%FRAMES_PER_PAGE,col=pos%cols,row=Math.floor(pos/cols),x=margin+col*(cellW+gap),y=margin+row*(cellH+gap);if(selectedTemplate==='Yellow Brand'){pdf.setFillColor(255,210,31);pdf.roundedRect(x-.04,y-.04,cellW+.08,cellH+.08,.08,.08,'F')}if(selectedTemplate==='Black Border'||selectedTemplate==='Film Frame'){pdf.setDrawColor(0,0,0);pdf.setLineWidth(.025);pdf.roundedRect(x-.04,y-.04,cellW+.08,cellH+.08,.08,.08)}pdf.addImage(src,'JPEG',x,y,cellW,cellH,undefined,'FAST');pdf.setFontSize(7);pdf.text('KLIKFlip Frame '+(index+1),x+.05,y+cellH-.08)});selectedTake.pdfReady=true;const name=eventFolderName+'_person_'+selectedTake.personNo+'_take_'+selectedTake.takeNumber+'_print_ready.pdf',blob=pdf.output('blob'),saved=await saveBlobToFolder(blob,['Person_'+selectedTake.personNo,'pdf'],name);if(!saved)pdf.save(name);else alert('PDF saved locally inside event folder.')} 
+function printFrames(){const frames=getSelectedFrames();if(!frames.length)return alert('Please choose at least one frame.');printArea.innerHTML='';printArea.style.display='block';for(let i=0;i<frames.length;i+=FRAMES_PER_PAGE){const p=document.createElement('div');p.className='print-page';frames.slice(i,i+FRAMES_PER_PAGE).forEach((src,j)=>{const f=document.createElement('div');f.className='print-frame';f.innerHTML='<img src="'+src+'"><small>KLIKFlip Frame '+(i+j+1)+'</small>';p.appendChild(f)});printArea.appendChild(p)}window.print();printArea.style.display='none'}
+</script>
+</body>
+</html>
